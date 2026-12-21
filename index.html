@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Vara Room - Coffee & Social Space</title>
+<meta name="description" content="The Vara Room: racikan kopi pilihan, sajian hangat, dan atmosfer ruang modern untuk bekerja, berdiskusi, atau bersantai.">
+<style>
+:root{
+  --bg:#fbf6ef; --card:#ffffff; --text:#2b1d14; --muted:#7a6656;
+  --accent:#b5651d; --accent-dark:#8a4a12; --line:#eadfce;
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#1a1410; --card:#251c16; --text:#f3e9dc; --muted:#b9a58f; --accent:#e29a52; --accent-dark:#f0b476; --line:#3a2d24;}
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Georgia,"Times New Roman",serif;background:var(--bg);color:var(--text);line-height:1.65}
+h1,h2,h3,.logo,nav a,.btn{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.container{max-width:1080px;margin:0 auto;padding:0 20px}
+
+/* Navbar */
+header{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav{display:flex;justify-content:space-between;align-items:center;height:64px}
+.logo{font-weight:800;font-size:1.25rem;color:var(--accent)}
+nav a{margin-left:22px;text-decoration:none;color:var(--text);font-size:.95rem;font-weight:500}
+nav a:hover{color:var(--accent)}
+
+/* Hero */
+.hero{padding:96px 0 80px;text-align:center;background:linear-gradient(160deg,#3b2415,#6b3d1c);color:#fff}
+.hero h1{font-size:clamp(2.2rem,6vw,3.6rem);line-height:1.15;margin-bottom:16px}
+.hero p{max-width:560px;margin:0 auto 28px;font-size:1.1rem;opacity:.92}
+.btn{display:inline-block;padding:12px 28px;border-radius:999px;background:var(--accent);color:#fff;text-decoration:none;font-weight:600;transition:.2s}
+.btn:hover{background:var(--accent-dark);transform:translateY(-2px)}
+
+section{padding:72px 0}
+.title{text-align:center;margin-bottom:40px}
+.title h2{font-size:2rem;margin-bottom:6px}
+.title p{color:var(--muted)}
+
+/* Tentang */
+.about{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.about .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:32px;font-size:4rem;text-align:center}
+.stats{display:flex;gap:28px;margin-top:20px}
+.stats b{display:block;font-size:1.6rem;color:var(--accent);font-family:system-ui,sans-serif}
+.stats span{color:var(--muted);font-size:.9rem}
+
+/* Menu */
+.tabs{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:32px}
+.tab{border:1px solid var(--line);background:var(--card);color:var(--text);padding:8px 20px;border-radius:999px;cursor:pointer;font:600 .9rem system-ui,sans-serif}
+.tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;transition:.2s}
+.item:hover{transform:translateY(-4px);box-shadow:0 8px 20px rgba(0,0,0,.08)}
+.item .emoji{font-size:2.2rem}
+.item h3{margin:8px 0 4px;font-size:1.05rem}
+.item p{color:var(--muted);font-size:.9rem;min-height:44px}
+.price{margin-top:10px;font:700 1rem system-ui,sans-serif;color:var(--accent)}
+.pesan-btn{border:0;cursor:pointer;margin-top:12px;padding:8px 18px;font-size:.9rem}
+
+/* Kontak */
+.contact{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+.info,.form{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px}
+.info p{margin-bottom:12px}
+.form input,.form textarea{width:100%;padding:12px;margin-bottom:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:inherit}
+.form button{border:0;cursor:pointer}
+#pesan{margin-top:10px;color:var(--accent);font-family:system-ui,sans-serif;font-size:.9rem}
+
+/* Keranjang pesanan (muncul di pojok bawah layar) */
+#keranjang{display:none;position:fixed;bottom:16px;left:16px;right:16px;max-width:400px;margin-left:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:20;font-family:system-ui,sans-serif}
+#keranjang .baris{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0;font-size:.9rem}
+#keranjang .qty button{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--text);cursor:pointer;font-size:1rem}
+#keranjang .qty span{display:inline-block;min-width:22px;text-align:center}
+#total{font-weight:700;margin:10px 0}
+#namaPemesan{width:100%;padding:10px;margin-bottom:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:inherit}
+#kirimPesanan{border:0;cursor:pointer;width:100%}
+
+footer{text-align:center;padding:28px 0;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+
+@media(max-width:720px){
+  .about,.contact{grid-template-columns:1fr}
+  nav a{margin-left:12px;font-size:.85rem}
+  .hero{padding:64px 0}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container nav">
+    <div class="logo">☕ The Vara Room</div>
+    <nav>
+      <a href="#tentang">Tentang</a>
+      <a href="#menu">Menu</a>
+      <a href="#kontak">Kontak</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="container">
+    <h1>Ruang Tenang,<br>Rasa Berkelas</h1>
+    <p>Racikan kopi pilihan, sajian hangat, dan atmosfer ruang modern untuk bekerja, berdiskusi, atau sekadar melambat sejenak.</p>
+    <a href="#menu" class="btn">Lihat Menu</a>
+  </div>
+</div>
+
+<section id="tentang">
+  <div class="container about">
+    <div class="box">☕🌿📚</div>
+    <div>
+      <h2>Tentang Kami</h2>
+      <p style="margin-top:10px;color:var(--muted)">Selamat datang di The Vara Room—sebuah ruang singgah modern yang dirancang untuk melambat sejenak dari riuhnya rutinitas. Kami memadukan racikan kopi pilihan, sajian hangat, dan atmosfer ruang yang tenang untuk menemani setiap percakapan, ide baru, maupun waktu santai Anda. Di sini, setiap sudut dan sajian dikurasi agar terasa akrab, berkelas, dan selalu nyaman untuk kembali.</p>
+      <div class="stats">
+        <div><b>12+</b><span>Varian Kopi</span></div>
+        <div><b>100%</b><span>Biji Lokal</span></div>
+        <div><b>WiFi</b><span>Gratis</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="menu" style="background:var(--card)">
+  <div class="container">
+    <div class="title"><h2>Menu Kami</h2><p>Tekan “+ Pesan” pada menu yang kamu mau</p></div>
+    <div class="tabs" id="tabs"></div>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<section id="kontak">
+  <div class="container">
+    <div class="title"><h2>Temukan &amp; Kunjungi Kami</h2><p>Singgah sejenak untuk kopi pilihan, suasana tenang, atau obrolan hangat di ruang kami.</p></div>
+    <div class="contact">
+      <div class="info">
+        <h3>Informasi</h3><br>
+        <p>📍 <b>Lokasi:</b> Jl. Bulu No. 12B, Desa Pragaan Daya, Kec. Pragaan, Kab. Sumenep, Jawa Timur 69465</p>
+        <p>🕒 <b>Jam Buka:</b> Setiap Hari, 09.00 – 22.00 WIB (Pagi santai hingga suasana malam)</p>
+        <p>📞 <b>WhatsApp / Telepon:</b> 0878-8818-0055 (Info menu, pesanan, &amp; reservasi meja)</p>
+        <p>📱 <b>Instagram &amp; TikTok:</b> @thevararoom.id</p>
+        <p>✨ <b>Fasilitas:</b> Free Wi-Fi • Stopkontak di Tiap Sudut • Area Indoor &amp; Outdoor Nyaman • Parkir Luas</p>
+      </div>
+      <div class="form">
+        <h3>Kirim Pesan</h3><br>
+        <input type="text" id="nama" placeholder="Nama kamu">
+        <input type="email" id="email" placeholder="Email">
+        <textarea id="isi" rows="4" placeholder="Pesan atau reservasi"></textarea>
+        <button class="btn" id="kirim">Kirim via WhatsApp</button>
+        <div id="pesan"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Keranjang pesanan: muncul otomatis di pojok bawah layar setelah menekan "+ Pesan" -->
+<div id="keranjang">
+  <b>Pesanan Kamu</b>
+  <div id="daftar"></div>
+  <div id="total"></div>
+  <input type="text" id="namaPemesan" placeholder="Nama / nomor meja">
+  <button class="btn" id="kirimPesanan">Pesan via WhatsApp</button>
+</div>
+
+<footer>© <span id="tahun"></span> The Vara Room. Dibuat dengan ☕ dan cinta.</footer>
+
+<script>
+const WA = "6287888180055"; // nomor WhatsApp kafe (format internasional)
+
+const menu = {
+  "Kopi": [
+    {e:"☕",n:"Espresso",d:"Shot pekat dengan crema tebal.",p:15000},
+    {e:"🥛",n:"Kopi Susu Senja",d:"Kopi, susu segar, gula aren.",p:22000},
+    {e:"🍫",n:"Mocha",d:"Espresso, cokelat, susu steam.",p:26000},
+    {e:"🧊",n:"V60 Single Origin",d:"Seduh manual, rasa bersih.",p:28000}
+  ],
+  "Non-Kopi": [
+    {e:"🍵",n:"Matcha Latte",d:"Matcha premium dengan susu.",p:25000},
+    {e:"🍋",n:"Lemon Tea",d:"Teh segar dengan lemon.",p:16000},
+    {e:"🍓",n:"Strawberry Smoothie",d:"Stroberi, yogurt, es.",p:24000},
+    {e:"🍈",n:"Lychee Tea",d:"Teh hitam dingin dengan sirup dan buah leci utuh.",p:18000},
+    {e:"🍑",n:"Peach Tea",d:"Teh manis aromatik dengan rasa buah persik segar.",p:18000},
+    {e:"🍹",n:"Virgin Mojito / Squash",d:"Soda dingin dengan perasan jeruk nipis, daun mint, dan sirup buah.",p:19000},
+    {e:"💧",n:"Air Mineral (Botol)",d:"Air mineral kemasan 600 ml.",p:6000}
+  ],
+  "Makanan": [
+    {e:"🥐",n:"Croissant",d:"Renyah, butter harum.",p:20000},
+    {e:"🍟",n:"Kentang Goreng",d:"Dengan saus sambal & mayo.",p:18000},
+    {e:"🍝",n:"Spaghetti Aglio Olio",d:"Pedas gurih, bawang putih.",p:35000},
+    {e:"🍰",n:"Cheesecake",d:"Lembut, manis pas.",p:27000},
+    {e:"🥟",n:"Mix Platter",d:"Sosis, nugget, kentang goreng, saus.",p:25000},
+    {e:"🧇",n:"Choco Cheese Toast",d:"Roti panggang renyah topping cokelat keju.",p:20000},
+    {e:"🍛",n:"Chicken Katsu Bowl",d:"Nasi hangat, ayam katsu, saus teriyaki.",p:28000},
+    {e:"🍚",n:"Nasi Goreng Spesial",d:"Gurih dengan telur mata sapi & ayam.",p:25000}
+  ]
+};
+
+const rp = n => "Rp " + n.toLocaleString("id-ID");
+const tabs = document.getElementById("tabs");
+const grid = document.getElementById("grid");
+const cart = {};
+
+function tampil(kat){
+  grid.innerHTML = menu[kat].map((m,i) =>
+    `<div class="item"><div class="emoji">${m.e}</div><h3>${m.n}</h3><p>${m.d}</p><div class="price">${rp(m.p)}</div>
+     <button class="btn pesan-btn" data-kat="${kat}" data-i="${i}">+ Pesan</button></div>`
+  ).join("");
+  [...tabs.children].forEach(t => t.classList.toggle("active", t.textContent === kat));
+}
+
+Object.keys(menu).forEach(k => {
+  const b = document.createElement("button");
+  b.className = "tab"; b.textContent = k;
+  b.onclick = () => tampil(k);
+  tabs.appendChild(b);
+});
+tampil("Kopi");
+
+/* Tombol "+ Pesan" */
+grid.addEventListener("click", e => {
+  const b = e.target.closest(".pesan-btn");
+  if(!b) return;
+  const m = menu[b.dataset.kat][b.dataset.i];
+  if(!cart[m.n]) cart[m.n] = {n:m.n, p:m.p, qty:0};
+  cart[m.n].qty++;
+  renderCart();
+});
+
+/* Tombol − dan + di dalam keranjang */
+document.getElementById("daftar").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if(!b) return;
+  const n = b.dataset.n;
+  cart[n].qty += Number(b.dataset.d);
+  if(cart[n].qty <= 0) delete cart[n];
+  renderCart();
+});
+
+function renderCart(){
+  const items = Object.values(cart);
+  document.getElementById("keranjang").style.display = items.length ? "block" : "none";
+  document.getElementById("daftar").innerHTML = items.map(c =>
+    `<div class="baris"><span>${c.n}</span>
+      <span class="qty"><button data-n="${c.n}" data-d="-1">−</button><span>${c.qty}</span><button data-n="${c.n}" data-d="1">+</button></span></div>`
+  ).join("");
+  const total = items.reduce((s,c) => s + c.p*c.qty, 0);
+  document.getElementById("total").textContent = "Total: " + rp(total);
+}
+
+/* Kirim pesanan ke WhatsApp */
+document.getElementById("kirimPesanan").onclick = () => {
+  const items = Object.values(cart);
+  const nama = document.getElementById("namaPemesan").value.trim();
+  if(!items.length) return;
+  if(!nama){ alert("Isi nama atau nomor meja dulu ya."); return; }
+  const total = items.reduce((s,c) => s + c.p*c.qty, 0);
+  const baris = items.map(c => `- ${c.n} x${c.qty} = ${rp(c.p*c.qty)}`).join("\n");
+  const teks = `Halo The Vara Room, saya ingin memesan:\n${baris}\n\nTotal: ${rp(total)}\nAtas nama: ${nama}`;
+  window.open("https://wa.me/" + WA + "?text=" + encodeURIComponent(teks), "_blank");
+};
+
+/* Form "Kirim Pesan" ke WhatsApp */
+document.getElementById("kirim").onclick = () => {
+  const nama = document.getElementById("nama").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const isi = document.getElementById("isi").value.trim();
+  const out = document.getElementById("pesan");
+  if(!nama || !isi){ out.textContent = "Mohon isi nama dan pesan."; return; }
+  const teks = `Halo The Vara Room, saya ${nama}${email ? " (" + email + ")" : ""}.\n${isi}`;
+  window.open("https://wa.me/" + WA + "?text=" + encodeURIComponent(teks), "_blank");
+  out.textContent = "Membuka WhatsApp... tekan kirim di WhatsApp untuk menyelesaikan.";
+};
+
+document.getElementById("tahun").textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
