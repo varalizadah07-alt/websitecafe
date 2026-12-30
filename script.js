@@ -31,29 +31,36 @@ const menu = {
 const rp = n => "Rp " + n.toLocaleString("id-ID");
 const bukaWA = teks => window.open("https://wa.me/" + WA + "?text=" + encodeURIComponent(teks), "_blank");
 
-/* ===== Halaman Layanan: menu + keranjang ===== */
+/* ===== Halaman Layanan: menu + pencarian + keranjang ===== */
 const grid = document.getElementById("grid");
 if (grid) {
   const tabs = document.getElementById("tabs");
+  const cari = document.getElementById("cari");
   const cart = {};
+  let kategori = "Kopi";
 
   function tampil(kat){
-    grid.innerHTML = menu[kat].map((m,i) =>
+    kategori = kat;
+    const q = cari.value.trim().toLowerCase();
+    const daftar = (q ? Object.keys(menu) : [kat]).flatMap(k =>
+      menu[k].map((m,i) => ({m,i,k}))
+    ).filter(x => (x.m.n + " " + x.m.d).toLowerCase().includes(q));
+    grid.innerHTML = daftar.map(({m,i,k}) =>
       `<div class="item"><div class="emoji">${m.e}</div><h3>${m.n}</h3><p>${m.d}</p><div class="price">${rp(m.p)}</div>
-       <button class="btn pesan-btn" data-kat="${kat}" data-i="${i}">+ Pesan</button></div>`
-    ).join("");
-    [...tabs.children].forEach(t => t.classList.toggle("active", t.textContent === kat));
+       <button class="btn pesan-btn" data-kat="${k}" data-i="${i}">+ Pesan</button></div>`
+    ).join("") || "<p>Menu tidak ditemukan. Coba kata lain.</p>";
+    [...tabs.children].forEach(t => t.classList.toggle("active", !q && t.textContent === kat));
   }
 
   Object.keys(menu).forEach(k => {
     const b = document.createElement("button");
     b.className = "tab"; b.textContent = k;
-    b.onclick = () => tampil(k);
+    b.onclick = () => { cari.value = ""; tampil(k); };
     tabs.appendChild(b);
   });
+  cari.addEventListener("input", () => tampil(kategori));
   tampil("Kopi");
 
-  // Tombol "+ Pesan"
   grid.addEventListener("click", e => {
     const b = e.target.closest(".pesan-btn");
     if(!b) return;
@@ -63,7 +70,6 @@ if (grid) {
     renderCart();
   });
 
-  // Tombol − dan + di dalam keranjang
   document.getElementById("daftar").addEventListener("click", e => {
     const b = e.target.closest("button");
     if(!b) return;
@@ -84,7 +90,6 @@ if (grid) {
     document.getElementById("total").textContent = "Total: " + rp(total);
   }
 
-  // Kirim pesanan ke WhatsApp
   document.getElementById("kirimPesanan").onclick = () => {
     const items = Object.values(cart);
     const nama = document.getElementById("namaPemesan").value.trim();
@@ -107,6 +112,43 @@ if (tombolKirim) {
     if(!nama || !isi){ out.textContent = "Mohon isi nama dan pesan."; return; }
     bukaWA(`Halo The Vara Room, saya ${nama}${email ? " (" + email + ")" : ""}.\n${isi}`);
     out.textContent = "Membuka WhatsApp... tekan kirim di WhatsApp untuk menyelesaikan.";
+  };
+}
+
+/* ===== Waktu Indonesia bagian barat (WIB) ===== */
+function sekarangWIB(){
+  const iso = new Date(Date.now() + 7*60*60*1000).toISOString();
+  return { tanggal: iso.slice(0,10), jam: iso.slice(11,16) };
+}
+
+/* ===== Beranda: status buka/tutup ===== */
+const status = document.getElementById("status");
+if (status) {
+  const cekStatus = () => {
+    const { jam } = sekarangWIB();
+    const buka = jam >= "09:00" && jam < "22:00";
+    status.textContent = buka ? "🟢 Buka sekarang, sampai 22.00 WIB" : "🔴 Sedang tutup, buka pukul 09.00 WIB";
+  };
+  cekStatus();
+  setInterval(cekStatus, 60000);
+}
+
+/* ===== Halaman Kontak: reservasi meja ===== */
+const tombolReservasi = document.getElementById("rKirim");
+if (tombolReservasi) {
+  document.getElementById("rTanggal").min = sekarangWIB().tanggal;
+  tombolReservasi.onclick = () => {
+    const nilai = id => document.getElementById(id).value.trim();
+    const nama = nilai("rNama"), tanggal = nilai("rTanggal"), jam = nilai("rJam"), orang = Number(nilai("rOrang"));
+    const out = document.getElementById("rPesan");
+    const kini = sekarangWIB();
+    if(!nama || !tanggal || !jam){ out.textContent = "Mohon isi nama, tanggal, dan jam."; return; }
+    if(!Number.isInteger(orang) || orang < 1){ out.textContent = "Jumlah orang minimal 1."; return; }
+    if(jam < "09:00" || jam >= "22:00"){ out.textContent = "Pilih jam antara 09.00 dan 22.00 WIB."; return; }
+    if(tanggal < kini.tanggal || (tanggal === kini.tanggal && jam <= kini.jam)){ out.textContent = "Waktu tersebut sudah lewat."; return; }
+    const tgl = tanggal.split("-").reverse().join("/");
+    bukaWA(`Halo The Vara Room, saya ingin reservasi meja.\nNama: ${nama}\nTanggal: ${tgl}\nJam: ${jam} WIB\nJumlah: ${orang} orang`);
+    out.textContent = "Membuka WhatsApp... tekan kirim untuk menyelesaikan.";
   };
 }
 
