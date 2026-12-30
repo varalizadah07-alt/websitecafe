@@ -97,3 +97,4 @@ footer{text-align:center;padding:28px 0;border-top:1px solid var(--line);color:v
   .hero{padding:64px 0}
   .page-hero{padding:40px 0}
 }
+.cari{display:block;width:100%;max-width:420px;margin:0 auto 20px;padding:12px 18px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--text);font:inherit}
